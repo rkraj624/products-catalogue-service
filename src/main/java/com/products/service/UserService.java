@@ -7,6 +7,8 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import com.products.dto.UserRegistrationRequest;
 import com.products.dto.UserRoleUpdateRequest;
@@ -42,8 +44,20 @@ public class UserService {
 		user.setName(request.name());
 		user.setEmail(request.email());
 		user.setPassword(passwordEncoder.encode(request.password()));
-		user.setRole(request.role() == null ? Role.USER : request.role());
+		user.setRole(resolveRegistrationRole(request.role()));
 		return userRepository.save(user);
+	}
+
+	private Role resolveRegistrationRole(Role requestedRole) {
+		if (requestedRole != Role.ADMIN) {
+			return Role.USER;
+		}
+
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		boolean currentUserIsAdmin = authentication != null
+				&& authentication.getAuthorities().stream()
+						.anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
+		return currentUserIsAdmin ? Role.ADMIN : Role.USER;
 	}
 
 	@Transactional

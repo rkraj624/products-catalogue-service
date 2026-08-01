@@ -12,13 +12,14 @@
 # Users
 # -----------------------------------------------------------------------------
 
-# Register a user. Every newly registered user receives the USER role.
+# Register a user. Public callers receive the USER role.
 curl -i -sS -X POST "http://localhost:8080/api/users" \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Jane Doe",
     "email": "jane@example.com",
-    "password": "change-me-please"
+    "password": "1234",
+    "role": "USER"
   }'
 
 # List all users (ADMIN only).

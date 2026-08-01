@@ -37,7 +37,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Catalogue User\",\n  \"email\": \"{{newUserEmail}}\",\n  \"password\": \"change-me-please\"\n}"
+          "raw": "{\n  \"name\": \"Catalogue User\",\n  \"email\": \"{{newUserEmail}}\",\n  \"password\": \"1234\",\n  \"role\": \"USER\"\n}"
         },
         "url": "http://localhost:8080/api/users"
       }
@@ -64,7 +64,7 @@
       "name": "4. User reads product list",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"] } }],
       "request": {
-        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "change-me-please", "type": "string" }] },
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "1234", "type": "string" }] },
         "method": "GET",
         "url": "http://localhost:8080/api/products"
       }
@@ -73,7 +73,7 @@
       "name": "5. User cannot create product",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 403', () => pm.response.to.have.status(403));"] } }],
       "request": {
-        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "change-me-please", "type": "string" }] },
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "1234", "type": "string" }] },
         "method": "POST",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": { "mode": "raw", "raw": "{\n  \"sku\": \"FORBIDDEN-001\",\n  \"name\": \"Forbidden Product\",\n  \"description\": \"This should be rejected\",\n  \"price\": 10.00,\n  \"active\": true\n}" },
@@ -98,7 +98,7 @@
       "name": "7. User reads created product",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"] } }],
       "request": {
-        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "change-me-please", "type": "string" }] },
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "1234", "type": "string" }] },
         "method": "GET",
         "url": "http://localhost:8080/api/products/{{productId}}"
       }
@@ -129,7 +129,7 @@
       "name": "10. Promoted user updates product",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 200', () => pm.response.to.have.status(200));"] } }],
       "request": {
-        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "change-me-please", "type": "string" }] },
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "1234", "type": "string" }] },
         "method": "PUT",
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": { "mode": "raw", "raw": "{\n  \"sku\": \"{{newProductSku}}\",\n  \"name\": \"Wireless Headphones Pro\",\n  \"description\": \"Updated by promoted administrator\",\n  \"price\": 129.99,\n  \"active\": true\n}" },
@@ -140,7 +140,7 @@
       "name": "11. Promoted user deletes product",
       "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status is 204', () => pm.response.to.have.status(204));"] } }],
       "request": {
-        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "change-me-please", "type": "string" }] },
+        "auth": { "type": "basic", "basic": [{ "key": "username", "value": "{{userEmail}}", "type": "string" }, { "key": "password", "value": "1234", "type": "string" }] },
         "method": "DELETE",
         "url": "http://localhost:8080/api/products/{{productId}}"
       }
