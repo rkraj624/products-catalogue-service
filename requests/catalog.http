@@ -1,0 +1,102 @@
+###
+# Select the "local" environment, start ProductsApplication, then click the
+# green run icon beside each request. Run in the order shown where a request
+# stores an ID for the next request.
+
+### Register a catalogue user (role is always USER)
+# @name registerUser
+POST {{baseUrl}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Catalogue User",
+  "email": "catalogue-user-{{$random.uuid}}@example.com",
+  "password": "{{userPassword}}"
+}
+
+> {%
+  client.test("User registration returns 201", () => {
+    client.assert(response.status === 201, "Expected 201");
+    client.assert(response.body.role === "USER", "New users must be USER");
+  });
+  client.global.set("catalogueUserId", response.body.id);
+  client.global.set("catalogueUserEmail", response.body.email);
+%}
+
+### A user can read the catalogue
+GET {{baseUrl}}/api/products
+Authorization: Basic {{catalogueUserEmail}} {{userPassword}}
+
+> {% client.test("User catalogue read returns 200", () => { client.assert(response.status === 200, "Expected 200"); }); %}
+
+### A user cannot add a product
+POST {{baseUrl}}/api/products
+Authorization: Basic {{catalogueUserEmail}} {{userPassword}}
+Content-Type: application/json
+
+{
+  "sku": "HEADPHONES-001",
+  "name": "Wireless Headphones",
+  "description": "Noise-cancelling headphones",
+  "price": 99.99,
+  "active": true
+}
+
+> {% client.test("User product creation is forbidden", () => { client.assert(response.status === 403, "Expected 403"); }); %}
+
+### An administrator can add a product
+# @name createProduct
+POST {{baseUrl}}/api/products
+Authorization: Basic {{adminEmail}} {{adminPassword}}
+Content-Type: application/json
+
+{
+  "sku": "HEADPHONES-{{$random.uuid}}",
+  "name": "Wireless Headphones",
+  "description": "Noise-cancelling headphones",
+  "price": 99.99,
+  "active": true
+}
+
+> {%
+  client.test("Admin product creation returns 201", () => { client.assert(response.status === 201, "Expected 201"); });
+  client.global.set("productId", response.body.id);
+%}
+
+### Read a product as the user
+GET {{baseUrl}}/api/products/{{productId}}
+Authorization: Basic {{catalogueUserEmail}} {{userPassword}}
+
+> {% client.test("User product read returns 200", () => { client.assert(response.status === 200, "Expected 200"); }); %}
+
+### Promote the registered user to ADMIN
+PATCH {{baseUrl}}/api/users/{{catalogueUserId}}/role
+Authorization: Basic {{adminEmail}} {{adminPassword}}
+Content-Type: application/json
+
+{
+  "role": "ADMIN"
+}
+
+> {% client.test("Role update returns 200", () => { client.assert(response.status === 200, "Expected 200"); }); %}
+
+### The promoted user can now update the product
+PUT {{baseUrl}}/api/products/{{productId}}
+Authorization: Basic {{catalogueUserEmail}} {{userPassword}}
+Content-Type: application/json
+
+{
+  "sku": "HEADPHONES-UPDATED",
+  "name": "Wireless Headphones Pro",
+  "description": "Updated by a promoted administrator",
+  "price": 129.99,
+  "active": true
+}
+
+> {% client.test("Promoted admin product update returns 200", () => { client.assert(response.status === 200, "Expected 200"); }); %}
+
+### Delete the product as the promoted administrator
+DELETE {{baseUrl}}/api/products/{{productId}}
+Authorization: Basic {{catalogueUserEmail}} {{userPassword}}
+
+> {% client.test("Promoted admin product deletion returns 204", () => { client.assert(response.status === 204, "Expected 204"); }); %}
