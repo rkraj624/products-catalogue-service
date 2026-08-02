@@ -12,9 +12,11 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
 import tools.jackson.databind.ObjectMapper;
 
 import com.products.dto.ApiError;
+import com.products.ratelimit.RateLimitingFilter;
 
 @Configuration
 @EnableWebSecurity
@@ -22,7 +24,10 @@ import com.products.dto.ApiError;
 public class SecurityConfig {
 
 	@Bean
-	SecurityFilterChain securityFilterChain(HttpSecurity http, ObjectMapper objectMapper) throws Exception {
+	SecurityFilterChain securityFilterChain(
+			HttpSecurity http,
+			ObjectMapper objectMapper,
+			RateLimitingFilter rateLimitingFilter) throws Exception {
 		return http
 				.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -37,6 +42,7 @@ public class SecurityConfig {
 								response, objectMapper, HttpStatus.UNAUTHORIZED, "Authentication is required."))
 						.accessDeniedHandler((request, response, exception) -> writeError(
 								response, objectMapper, HttpStatus.FORBIDDEN, "You do not have permission to perform this action.")))
+				.addFilterAfter(rateLimitingFilter, BasicAuthenticationFilter.class)
 				.httpBasic(Customizer.withDefaults())
 				.build();
 	}

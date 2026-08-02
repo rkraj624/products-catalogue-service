@@ -28,10 +28,11 @@ import com.products.config.SecurityConfig;
 import com.products.dto.ProductRequest;
 import com.products.exception.GlobalExceptionHandler;
 import com.products.model.Product;
+import com.products.ratelimit.RateLimitService;
 import com.products.service.ProductService;
 
 @WebMvcTest(ProductController.class)
-@Import({ SecurityConfig.class, GlobalExceptionHandler.class, ProductControllerTest.TestSecurityConfiguration.class })
+@Import({ SecurityConfig.class, com.products.config.RateLimitConfig.class, RateLimitService.class, GlobalExceptionHandler.class, ProductControllerTest.TestSecurityConfiguration.class })
 class ProductControllerTest {
 
 	@Autowired

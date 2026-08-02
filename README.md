@@ -13,6 +13,7 @@ A Spring Boot REST service for managing a product catalogue with UUID identifier
 - HTTP Basic authentication with stateless requests.
 - Consistent JSON errors for validation, malformed requests, invalid UUIDs, duplicate values, `401`, and `403` responses.
 - IntelliJ HTTP Client requests, Postman collection, cURL examples, and an API seeding script.
+- Configurable in-memory rate limiting with token bucket, fixed window, sliding window, and leaky bucket algorithms.
 
 ## Primary and read-replica architecture
 
@@ -161,6 +162,29 @@ Validation failures return field-level messages:
   }
 }
 ```
+
+## Rate limiting
+
+The rate-limit filter runs for `/api/**` after Basic authentication. Authenticated requests are keyed by username; unauthenticated requests are keyed by client IP address. Rejected requests return `429 Too Many Requests` with `Retry-After`, `X-RateLimit-Limit`, and `X-RateLimit-Remaining` headers.
+
+Configure the algorithm and limits in `application.properties`:
+
+```properties
+app.rate-limit.enabled=true
+app.rate-limit.algorithm=TOKEN_BUCKET
+app.rate-limit.limit=60
+app.rate-limit.burst-capacity=20
+app.rate-limit.window=1m
+```
+
+Supported algorithms:
+
+- `TOKEN_BUCKET`: allows a configurable burst and refills tokens over time; the default recommendation.
+- `FIXED_WINDOW`: allows `limit` requests per fixed `window`; simplest, but can burst at window boundaries.
+- `SLIDING_WINDOW`: counts requests over the continuously moving window; smoother but stores timestamps.
+- `LEAKY_BUCKET`: queues up to `burst-capacity` requests and drains at a fixed rate.
+
+The implementation is in `ratelimit/` and is intentionally in-memory. Each application instance has its own counters. For multiple application instances, use a shared Redis/API-gateway limiter so clients cannot bypass limits by switching instances.
 
 ## Production considerations
 

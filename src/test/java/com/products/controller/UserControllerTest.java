@@ -32,10 +32,11 @@ import com.products.dto.UserUpdateRequest;
 import com.products.exception.GlobalExceptionHandler;
 import com.products.model.Role;
 import com.products.model.User;
+import com.products.ratelimit.RateLimitService;
 import com.products.service.UserService;
 
 @WebMvcTest(UserController.class)
-@Import({ SecurityConfig.class, GlobalExceptionHandler.class, UserControllerTest.TestSecurityConfiguration.class })
+@Import({ SecurityConfig.class, com.products.config.RateLimitConfig.class, RateLimitService.class, GlobalExceptionHandler.class, UserControllerTest.TestSecurityConfiguration.class })
 class UserControllerTest {
 
 	@Autowired
